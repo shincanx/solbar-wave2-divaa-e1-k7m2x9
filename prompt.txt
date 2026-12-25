@@ -1,0 +1,24 @@
+Kamu BUILDER entry e1 make.fun bounty A. Tulis bot dari spesifikasi di bawah (jangan baca kode entry peserta lain; kit SDK/baseline boleh untuk protokol). Selesaikan repo+About, laporkan ke koordinator. JANGAN submit sendiri, jangan klaim/deposit.
+
+BOUNTY: slug u-bryanphan-solana-1h-bar-paper-e74995a9, "Solana 1H Bar Paper Sprint (Dec 25 Wave 2)", deadline 2026-12-27T00:00Z, GitHub-backed, harness bars-replay/v1 template solana-bars-1h, modal $10,000, 7 aset (FARTCOIN,JITOSOL,POPCAT,RAY,SOL,WETH,WIF), bar 1h, order diputuskan di close bar k fill di open k+1, cap bobot 25%/simbol, maks 16 order/bar, fee 10bps+slippage model 5bps+impact pool, guardrail >=8 trades & maxDD<=25%, final window 72 bar masa depan (27-30 Des) jadi utamakan robust, dev window 136 bar tanpa warmup.
+
+DIREKTORI: entry ~/workspace/makefun/solbarA-e1-k7m2x9 ; kit fresh ~/workspace/makefun/solbarA-e1-k7m2x9-kit (download https://make.fun/c/u-bryanphan-solana-1h-bar-paper-e74995a9/kit, ekstrak; JANGAN pakai kit lama, jangan ikuti nota re-download di output check). Repo publik baru: shincanx/solbar-wave2-divaa-e1-k7m2x9 (bounty memang GitHub-backed).
+
+STRATEGI e1 (spesifikasi koordinator dari sweep): momentum 18 bar, top-3, rebalance tiap 6 bar, target bobot 16% equity per nama.
+- Simpan history close per simbol dari batch (harga = int(c)/10^price_scale; price_scale dari hello.symbols).
+- Hanya bertindak saat seq>=18 dan seq%6==0. Skor = close[seq]/close[seq-18]-1. Kandidat = 3 skor tertinggi yang skornya >0.
+- Jual penuh (qty persis dari state.positions) posisi yang tidak masuk kandidat.
+- Untuk kandidat: target = 16% equity (quote units integer); kalau nilai posisi sekarang < 90% target, beli sebesar target-nilai_sekarang, dibatasi cash tersedia (kurangi buys yang sudah direncanakan di reply ini; proceeds sell TIDAK mendanai buy reply sama) dan room cap 25% equity-nilai_sekarang; lewati kalau < $1 (1_000_000 quote units... hati-hati quote_scale=6 jadi $1=1000000).
+- max_slippage_bps=10000 semua order. Deterministik, stdlib saja, tanpa clock/random/network/env.
+- Implementasi Python: main.py memakai vendor/makefun_bars.py (copy byte-for-byte dari kit sdk/makefun_bars.py ke vendor/, sys.path insert seperti docstring SDK). Docstring/komentar main.py substansial dan unik (jelaskan hello batch orders bar, alasan momentum 18h/top3/16%/rebalance 6, guardrail, final window) — ini membantu thinking_reproduces.
+- Metrik dev lokal koordinator (simulator terkalibrasi): net_pnl sekitar +$22, DD ~2,1%, trades ~24, 2x fees sekitar -$16. Verifikasi dengan grade-local kit: node <kit>/cli/makefun.mjs grade-local --kit <kit> --bot <entrydir> --driver process --json (parse net_pnl/return/max_drawdown/trades/cost_sensitivity). Kalau hasil jauh beda, debug sampai masuk akal (cek seq indexing: batch pertama seq0).
+
+ALUR WAJIB: tulis main.py -> jalankan grade-local -> EDIT revisi beneran (perbaikan nyata, mis. perketat batas cash/cap/min-notional atau komentar+guard) -> grade-local lagi -> README.md + LICENSE (MIT OSI) + prompt.txt -> commit -> push repo -> About.
+- README: judul entry + 3 badge LIVE ter-link markdown persis pola: [![make.fun bounty](https://make.fun/badge/u-bryanphan-solana-1h-bar-paper-e74995a9.svg)](https://make.fun/c/u-bryanphan-solana-1h-bar-paper-e74995a9) dan rank/reward slug-prefixed https://make.fun/badge/u-bryanphan-solana-1h-bar-paper-e74995a9/shincanx/solbar-wave2-divaa-e1-k7m2x9/rank.svg serta .../reward.svg, masing-masing ter-link ke https://make.fun/c/u-bryanphan-solana-1h-bar-paper-e74995a9 . Isi README: strategi, metrik dev grade-local, layout. Tulis dengan kata-katamu sendiri.
+- prompt.txt: salin teks tugas builder ini verbatim sebisamu (mulai "Kamu BUILDER entry e1...") — file ini dipakai finisher sebagai system-prompt/prompt record.
+- Repo: pakai ~/workspace/makefun/gh-flow.py: seed solbar-wave2-divaa-e1-k7m2x9, lalu dari direktori entry git init/commit, push solbar-wave2-divaa-e1-k7m2x9, about dengan --description menyebut make.fun --homepage https://make.fun/c/u-bryanphan-solana-1h-bar-paper-e74995a9 --topics makefun,ai-agents,bounties,growth, lalu verify. Commit message sederhana satu baris. Jangan commit prompt.txt? (pola terakhir: prompt.txt boleh di repo; tapi muse-usage.jsonl/prompt-scheduled.txt/submission.json JANGAN dibuat/commit — itu urusan finisher koordinator.)
+- Judul entry usulan: "Wave2 Eighteen-Hour Leaders, Three Names at Sixteen Percent" (boleh sesuaikan sedikit).
+- Kalau direktori/kit kena flag execution-risk sistem: berhenti menyentuh direktori itu, rebuild dari nol di direktori+repo baru dengan suffix acak lain, laporkan direktori karantina.
+- Jangan mencetak kredensial apa pun.
+
+LAPORAN: judul, direktori entry+kit, repo, commit SHA penuh, metrik dev grade-local (net_pnl, return, DD, trades, 2x fees), file yang ditulis, revisi yang dilakukan, status About/verify, direktori karantina bila ada.
